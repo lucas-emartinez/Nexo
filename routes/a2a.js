@@ -194,4 +194,52 @@ router.delete('/agents/:id', (req, res) => {
   }
 });
 
+// Agent Card endpoint (A2A discovery mechanism)
+router.get('/agent-card', (req, res) => {
+  // Example agent card structure
+  res.json({
+    id: 'sample-agent-1',
+    name: 'Sample Agent 1',
+    description: 'A sample agent that demonstrates A2A protocol integration',
+    capabilities: ['text-processing', 'data-analysis'],
+    endpoints: {
+      rpc: '/a2a/rpc',
+      task: '/a2a/task',
+      status: '/a2a/task/:id',
+      stream: '/a2a/stream'
+    },
+    authentication: {
+      required: false, // set to true if you require auth
+      methods: ['Bearer'],
+      instructions: 'Send a Bearer token in the Authorization header.'
+    },
+    version: '0.1.0',
+    protocol: 'A2A'
+  });
+});
+
+// SSE streaming endpoint for async task updates
+router.get('/stream', (req, res) => {
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Connection', 'keep-alive');
+  res.flushHeaders();
+
+  // Example: send a sample event every 2 seconds, close after 3 events
+  let count = 0;
+  const interval = setInterval(() => {
+    count++;
+    res.write(`event: taskUpdate\ndata: {\"taskId\":\"task-123\",\"status\":\"in_progress\",\"progress\":${count * 0.33}}\n\n`);
+    if (count >= 3) {
+      clearInterval(interval);
+      res.write('event: end\ndata: {"message":"Stream closed"}\n\n');
+      res.end();
+    }
+  }, 2000);
+
+  req.on('close', () => {
+    clearInterval(interval);
+  });
+});
+
 module.exports = router; 
