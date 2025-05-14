@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexo - Protocol Integration Platform</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      padding-top: 2rem;
+      padding-bottom: 2rem;
+    }
+    .protocol-card {
+      margin-bottom: 1.5rem;
+      height: 100%;
+    }
+    .nav-tabs {
+      margin-bottom: 1rem;
+    }
+    pre {
+      background-color: #f8f9fa;
+      padding: 1rem;
+      border-radius: 0.25rem;
+    }
+    .form-container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .code-example {
+      font-size: 0.9rem;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="pb-3 mb-4 border-bottom">
+      <h1 class="display-5 fw-bold">Nexo</h1>
+      <p class="lead">Unified Integration Platform for A2A, MCP, and AG-UI Protocols</p>
+    </header>
+
+    <ul class="nav nav-tabs" id="protocolTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="mcp-tab" data-bs-toggle="tab" data-bs-target="#mcp" type="button" role="tab" aria-controls="mcp" aria-selected="true">MCP Tools</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="a2a-tab" data-bs-toggle="tab" data-bs-target="#a2a" type="button" role="tab" aria-controls="a2a" aria-selected="false">A2A Agents</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="agui-tab" data-bs-toggle="tab" data-bs-target="#agui" type="button" role="tab" aria-controls="agui" aria-selected="false">AG-UI Components</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="llm-tab" data-bs-toggle="tab" data-bs-target="#llm" type="button" role="tab" aria-controls="llm" aria-selected="false">LLM Settings</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="docs-tab" data-bs-toggle="tab" data-bs-target="#docs" type="button" role="tab" aria-controls="docs" aria-selected="false">Documentation</button>
+      </li>
+    </ul>
+
+    <div class="tab-content" id="protocolTabContent">
+      <!-- MCP Tools Tab -->
+      <div class="tab-pane fade show active" id="mcp" role="tabpanel" aria-labelledby="mcp-tab">
+        <div class="row">
+          <div class="col-md-6">
+            <h2>Registered Tools</h2>
+            <div id="mcp-tools-list" class="list-group mb-4">
+              <!-- Tools will be populated here -->
+            </div>
+            <button class="btn btn-primary" id="refreshMcpToolsBtn">Refresh</button>
+          </div>
+          <div class="col-md-6">
+            <h2>Add New Tool</h2>
+            <form id="mcp-tool-form" class="mb-4">
+              <div class="mb-3">
+                <label for="tool-name" class="form-label">Name</label>
+                <input type="text" class="form-control" id="tool-name" required>
+              </div>
+              <div class="mb-3">
+                <label for="tool-description" class="form-label">Description</label>
+                <input type="text" class="form-control" id="tool-description" required>
+              </div>
+              <div class="mb-3">
+                <label for="tool-endpoint" class="form-label">Endpoint URL (Optional)</label>
+                <input type="text" class="form-control" id="tool-endpoint">
+              </div>
+              <div class="mb-3">
+                <label for="tool-inputs" class="form-label">Inputs (JSON)</label>
+                <textarea class="form-control" id="tool-inputs" rows="3" required>{"type": "object", "properties": {}, "required": []}</textarea>
+              </div>
+              <div class="mb-3">
+                <label for="tool-outputs" class="form-label">Outputs (JSON)</label>
+                <textarea class="form-control" id="tool-outputs" rows="3" required>{"type": "object", "properties": {}}</textarea>
+              </div>
+              <button type="submit" class="btn btn-success">Add Tool</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- A2A Agents Tab -->
+      <div class="tab-pane fade" id="a2a" role="tabpanel" aria-labelledby="a2a-tab">
+        <div class="row">
+          <div class="col-md-6">
+            <h2>Registered Agents</h2>
+            <div id="a2a-agents-list" class="list-group mb-4">
+              <!-- Agents will be populated here -->
+            </div>
+            <button class="btn btn-primary" id="refreshA2aAgentsBtn">Refresh</button>
+            
+            <div class="mt-4">
+              <h4>JSON-RPC 2.0 Support</h4>
+              <p>This API supports JSON-RPC 2.0 at <code>/api/a2a/rpc</code></p>
+              <pre class="code-example">
+// Example JSON-RPC 2.0 request
+fetch('/api/a2a/rpc', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    jsonrpc: '2.0',
+    method: 'getAgents',
+    params: {},
+    id: 1
+  })
+})
+.then(response => response.json())
+.then(data => console.log(data.result));
+              </pre>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <h2>Add New Agent</h2>
+            <form id="a2a-agent-form" class="mb-4">
+              <div class="mb-3">
+                <label for="agent-id" class="form-label">ID</label>
+                <input type="text" class="form-control" id="agent-id" required>
+              </div>
+              <div class="mb-3">
+                <label for="agent-name" class="form-label">Name</label>
+                <input type="text" class="form-control" id="agent-name" required>
+              </div>
+              <div class="mb-3">
+                <label for="agent-description" class="form-label">Description</label>
+                <input type="text" class="form-control" id="agent-description" required>
+              </div>
+              <div class="mb-3">
+                <label for="agent-capabilities" class="form-label">Capabilities (comma-separated)</label>
+                <input type="text" class="form-control" id="agent-capabilities" required>
+              </div>
+              <div class="mb-3">
+                <label for="agent-endpoints" class="form-label">Endpoints (JSON)</label>
+                <textarea class="form-control" id="agent-endpoints" rows="3" required>{"task": "/api/path/to/task", "status": "/api/path/to/status"}</textarea>
+              </div>
+              <button type="submit" class="btn btn-success">Add Agent</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- AG-UI Components Tab -->
+      <div class="tab-pane fade" id="agui" role="tabpanel" aria-labelledby="agui-tab">
+        <div class="row">
+          <div class="col-md-6">
+            <h2>Registered Components</h2>
+            <div id="agui-components-list" class="list-group mb-4">
+              <!-- Components will be populated here -->
+            </div>
+            <button class="btn btn-primary" id="refreshAguiComponentsBtn">Refresh</button>
+          </div>
+          <div class="col-md-6">
+            <h2>Add New Component</h2>
+            <form id="agui-component-form" class="mb-4">
+              <div class="mb-3">
+                <label for="component-id" class="form-label">ID</label>
+                <input type="text" class="form-control" id="component-id" required>
+              </div>
+              <div class="mb-3">
+                <label for="component-type" class="form-label">Type</label>
+                <select class="form-control" id="component-type" required>
+                  <option value="input">Input</option>
+                  <option value="display">Display</option>
+                  <option value="button">Button</option>
+                  <option value="container">Container</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label for="component-properties" class="form-label">Properties (JSON)</label>
+                <textarea class="form-control" id="component-properties" rows="3" required>{}</textarea>
+              </div>
+              <button type="submit" class="btn btn-success">Add Component</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      
+      <!-- LLM Settings Tab -->
+      <div class="tab-pane fade" id="llm" role="tabpanel" aria-labelledby="llm-tab">
+        <div class="row">
+          <div class="col-md-6">
+            <h2>Available LLM Providers</h2>
+            <div id="llm-providers-list" class="list-group mb-4">
+              <!-- Providers will be populated here -->
+            </div>
+            <button class="btn btn-primary" id="refreshLlmProvidersBtn">Refresh</button>
+            
+            <h3 class="mt-4">Test LLM</h3>
+            <form id="llm-test-form" class="mb-4">
+              <div class="mb-3">
+                <label for="llm-provider" class="form-label">Provider</label>
+                <select class="form-control" id="llm-provider" required>
+                  <!-- Options will be populated dynamically -->
+                </select>
+              </div>
+              <div class="mb-3">
+                <label for="llm-prompt" class="form-label">Prompt</label>
+                <textarea class="form-control" id="llm-prompt" rows="3" required>Hello, can you help me with...</textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Execute Prompt</button>
+            </form>
+            
+            <div class="mt-3">
+              <h4>Result</h4>
+              <div id="llm-result" class="p-3 bg-light rounded">
+                <p class="text-muted">Test result will appear here...</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <h2>Add/Update API Key</h2>
+            <form id="llm-apikey-form" class="mb-4">
+              <div class="mb-3">
+                <label for="api-provider" class="form-label">Provider</label>
+                <select class="form-control" id="api-provider" required>
+                  <option value="openai">OpenAI</option>
+                  <option value="gemini">Gemini</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label for="api-key" class="form-label">API Key</label>
+                <input type="password" class="form-control" id="api-key" required>
+                <div class="form-text">Your API key is stored securely and encrypted.</div>
+              </div>
+              <button type="submit" class="btn btn-success">Save API Key</button>
+            </form>
+            
+            <h3 class="mt-4">Delete API Key</h3>
+            <form id="llm-delete-key-form" class="mb-4">
+              <div class="mb-3">
+                <label for="delete-provider" class="form-label">Provider</label>
+                <select class="form-control" id="delete-provider" required>
+                  <!-- Options will be populated dynamically -->
+                </select>
+              </div>
+              <button type="submit" class="btn btn-danger">Delete API Key</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Documentation Tab -->
+      <div class="tab-pane fade" id="docs" role="tabpanel" aria-labelledby="docs-tab">
+        <div class="row">
+          <div class="col-12">
+            <h2>Protocol Documentation</h2>
+            
+            <h3 class="mt-4">A2A Protocol (JSON-RPC 2.0)</h3>
+            <p>
+              A2A (Agent-to-Agent Protocol) uses <a href="https://www.jsonrpc.org/specification" target="_blank">JSON-RPC 2.0</a> 
+              for standardized communication between agents. It defines a common transport layer and message format.
+            </p>
+            
+            <h4>Available Methods</h4>
+            <ul>
+              <li><code>getAgents</code> - Lists all registered agents</li>
+              <li><code>createTask</code> - Creates a new task for an agent</li>
+              <li><code>getTaskStatus</code> - Gets the status of a task</li>
+              <li><code>updateTask</code> - Updates a task</li>
+              <li><code>registerAgent</code> - Registers a new agent</li>
+              <li><code>removeAgent</code> - Removes an agent</li>
+            </ul>
+            
+            <h4>Example Request</h4>
+            <pre class="code-example">
+// Request
+{
+  "jsonrpc": "2.0",
+  "method": "getAgents",
+  "params": {},
+  "id": 1
+}
+
+// Response
+{
+  "jsonrpc": "2.0",
+  "result": [
+    {
+      "id": "sample-agent-1",
+      "name": "Sample Agent 1",
+      "description": "A sample agent that demonstrates A2A protocol integration",
+      "capabilities": ["text-processing", "data-analysis"],
+      "endpoints": {
+        "task": "/api/a2a/task",
+        "status": "/api/a2a/task/:id"
+      }
+    }
+  ],
+  "id": 1
+}
+            </pre>
+            
+            <h3 class="mt-4">MCP Protocol</h3>
+            <p>
+              MCP (Model Context Protocol) is a standard for connecting LLMs with data, resources, and tools. 
+              It enables controlled access to external systems and data from language models.
+            </p>
+            
+            <h3 class="mt-4">AG-UI Protocol</h3>
+            <p>
+              AG-UI (Agent User Interaction) is a protocol designed for deep agent-user collaboration, bringing 
+              intelligent agents into frontend applications with standardized UI interactions.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html> 
